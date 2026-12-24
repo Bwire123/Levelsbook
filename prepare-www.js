@@ -12,6 +12,10 @@ if(!Array.prototype.at){Object.defineProperty(Array.prototype,"at",{value:functi
 if(!Object.fromEntries){Object.fromEntries=function(it){var o={};for(var e of it)o[e[0]]=e[1];return o}}
 if(!String.prototype.replaceAll){String.prototype.replaceAll=function(a,b){return a instanceof RegExp?this.replace(a,b):this.split(a).join(b)}}
 if(!window.structuredClone){window.structuredClone=function(x){return JSON.parse(JSON.stringify(x))}}
+(function(){function rc(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)}
+[window.Element,window.Document,window.DocumentFragment].forEach(function(C){if(C&&!C.prototype.replaceChildren)Object.defineProperty(C.prototype,"replaceChildren",{value:rc,writable:true,configurable:true})})})();
+(function(){function fix(){try{var f=document.createElement("div");f.style.cssText="display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";f.innerHTML="<i></i><i></i>";document.documentElement.appendChild(f);var ok=f.scrollHeight===1;document.documentElement.removeChild(f);if(!ok){document.documentElement.className+=" nogap";var st=document.createElement("style");st.textContent="#dlg{top:0;left:0;right:0;bottom:0}.nogap .job>*+*{margin-left:8px}.nogap .brow>*{margin:0 6px 6px 0}.nogap #prows .act>*+*{margin-left:2px}";document.head.appendChild(st)}}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix()})();
 window.addEventListener("error",function(e){try{var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:12px monospace;padding:8px;max-height:40%;overflow:auto";document.body&&document.body.appendChild(d)}if(d)d.textContent="Error: "+(e.message||"")+" ("+(e.lineno||"?")+")"}catch(x){}});`;
 fs.rmSync("www", { recursive: true, force: true });
 fs.mkdirSync("www/lib", { recursive: true });
