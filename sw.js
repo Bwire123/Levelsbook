@@ -1,5 +1,5 @@
-// Level Book service worker. Change VERSION whenever you upload a new index.html.
-const VERSION = "levelbook-v1";
+// Survey Assistant service worker. Change VERSION whenever you upload a new index.html.
+const VERSION = "levelbook-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",
