@@ -38,7 +38,25 @@ jobs:
           mkdir -p assets
           cp icon-1024.png assets/icon-only.png
           cp icon-foreground-1024.png assets/icon-foreground.png
-          npx capacitor-assets generate --android --iconBackgroundColor '#f2b705' --iconBackgroundColorDark '#f2b705'
+          python3 - <<'PY'
+          import zlib, struct
+          w = h = 1024
+          raw = (b'\x00' + bytes([0xf2, 0xb7, 0x05]) * w) * h
+          def ch(t, d):
+              c = struct.pack('>I', len(d)) + t + d
+              return c + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+          png = b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b'')
+          open('assets/icon-background.png', 'wb').write(png)
+          PY
+          npx capacitor-assets generate --android
+
+      - name: Safety check on icons
+        run: |
+          R=android/app/src/main/res
+          if [ -f $R/mipmap-anydpi-v26/ic_launcher.xml ] && ! ls $R/mipmap-*/ic_launcher_background.png > /dev/null 2>&1; then
+            echo "Adaptive icon background missing, using plain icons"
+            rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
 
       - name: Sync app into Android project
         run: npx cap sync android
