@@ -1,0 +1,6 @@
+{
+  "appId": "com.surveyassistant.levels",
+  "appName": "Survey Assistant",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
