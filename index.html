@@ -294,11 +294,34 @@ const MIME={xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sh
 function tableText(){const t=grab(),L=meta();return[...L,"",t.head.join("\t"),...t.rows.map(r=>r.map(x=>x??"").join("\t"))].join("\n")}
 function copyText(t){try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();const ok=document.execCommand("copy");a.remove();if(ok)return Promise.resolve(true)}catch(e){}return navigator.clipboard?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false)}
 const errTxt=x=>x?((x.name||"error")+(x.message?": "+x.message:"")):"unknown error";
-function shareNow(blob,name,fmt){let f=null;try{f=new File([blob],name,{type:MIME[fmt]||blob.type})}catch(e){}
-const t=tableText(),sub="The file is saved in your Downloads, so you can also share it from your Files app.";
-const asText=()=>{(navigator.share?navigator.share({title:name,text:t}):Promise.reject({name:"NoShare",message:"not supported here"})).catch(x=>{if(x&&x.name=="AbortError")return;copyText(t).then(ok=>msg((ok?"Sharing is not available here, so the levels were copied as text. Paste them into WhatsApp or an email. ":"Sharing is not available here. ")+"("+errTxt(x)+") "+sub))})};
-if(f&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}))){navigator.share({files:[f],title:name}).catch(x=>{if(x&&x.name=="AbortError")return;ask("Sharing the file failed ("+errTxt(x)+"). Share the levels as text instead?","Share as text",asText)})}
-else{msg("This phone cannot share ."+fmt+" files from the app, so the levels are shared as text. "+sub);asText()}}
+async function shareNow(blob,name,fmt){
+  const type=MIME[fmt]||blob?.type||"application/octet-stream";
+  if(!(blob instanceof Blob)){
+    msg("The file was saved, but it could not be prepared for sharing. Open Downloads and share the file from there.");
+    return;
+  }
+  if(typeof File==="undefined"||typeof navigator.share!=="function"){
+    msg("This browser does not support sharing files directly. The file is saved; open Downloads and share it from your Files app.");
+    return;
+  }
+  let file;
+  try{
+    file=new File([blob],name,{type,lastModified:Date.now()});
+  }catch(e){
+    msg("The file was saved, but this browser could not prepare it for sharing. Open Downloads and share it from your Files app.");
+    return;
+  }
+  try{
+    if(typeof navigator.canShare==="function"&&!navigator.canShare({files:[file]})){
+      msg("This browser cannot share this file type directly. The file is saved; open Downloads and share it from your Files app.");
+      return;
+    }
+    await navigator.share({files:[file],title:name});
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    msg("Direct file sharing failed ("+errTxt(e)+"). The file remains saved; open Downloads and share it from your Files app.");
+  }
+}
 function askShare(blob,name,fmt){ask("Saved as "+name+". Do you want to share it now?","Share",()=>shareNow(blob,name,fmt))}
 const vis=td=>{const ins=[...td.querySelectorAll("input")].filter(i=>i.offsetParent!==null);if(ins.length)return ins.map(i=>i.value).join(" ");const sp=td.querySelector(".cpt");if(sp)return sp.offsetParent!==null?"CP":"";return td.textContent.trim()};
 function roadData(){const head=["Chainage","Offset","BS","IS","FS","HOC","RL","Crossfall","CL","Design RL","Diff (m)"],rows=[];
