@@ -1,10 +1,12 @@
-// Survey Assistant: Android app bridge.
+// LevelsPro: Android app bridge.
 // Only runs inside the Android app. It replaces browser downloads and browser sharing
 // with the phone's own file saving and share sheet, which accept Excel and Word files.
 (function () {
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   var P = C.Plugins || {}, FS = P.Filesystem, SH = P.Share;
+  // Lets the app's "Do you want to exit?" box close the app.
+  if (P.App && P.App.exitApp) window.exitApp = function () { P.App.exitApp(); };
   if (!FS || !SH) return;
   var uris = {};
   function b64(blob) {

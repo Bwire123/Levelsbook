@@ -1,10 +1,11 @@
 {
-  "name": "survey-assistant",
+  "name": "levelspro",
   "version": "1.0.0",
   "private": true,
-  "description": "Survey Assistant levelling book (Android build)",
+  "description": "LevelsPro levelling book (Android build)",
   "dependencies": {
     "@capacitor/android": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
     "@capacitor/cli": "^6.0.0",
     "@capacitor/core": "^6.0.0",
     "@capacitor/filesystem": "^6.0.0",
