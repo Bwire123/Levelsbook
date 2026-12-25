@@ -1,6 +1,6 @@
 {
-  "name": "Survey Assistant",
-  "short_name": "Survey Assistant",
+  "name": "LevelsPro",
+  "short_name": "LevelsPro",
   "description": "Road level book for surveyors: reduced levels, design levels and differences, with export to Excel, PDF, image and Word.",
   "start_url": "./index.html",
   "scope": "./",
