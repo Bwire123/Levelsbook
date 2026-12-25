@@ -58,6 +58,24 @@ jobs:
             rm -f $R/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/ic_launcher_round.xml
           fi
 
+      - name: Use the permanent signing key (if one was added)
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "No SIGNING_KEY secret found. Using a temporary key: uninstall the old app before installing this one."
+          else
+            mkdir -p ~/.android
+            echo "$SIGNING_KEY" | base64 -d > ~/.android/debug.keystore
+            keytool -list -keystore ~/.android/debug.keystore -storepass android | head -5
+          fi
+
+      - name: Set the version number
+        run: |
+          F=android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" $F
+          grep -n "versionCode\|versionName" $F
+
       - name: Sync app into Android project
         run: npx cap sync android
 
@@ -71,17 +89,17 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk SurveyAssistant.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk LevelsPro.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SurveyAssistant-apk
-          path: SurveyAssistant.apk
+          name: LevelsPro-apk
+          path: LevelsPro.apk
 
       - name: Publish a release with the APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Survey Assistant APK ${{ github.run_number }}
-          body: Download SurveyAssistant.apk below and open it on your Android phone.
-          files: SurveyAssistant.apk
+          name: LevelsPro APK ${{ github.run_number }}
+          body: Download LevelsPro.apk below and open it on your Android phone.
+          files: LevelsPro.apk
