@@ -24,7 +24,7 @@ HOW TO USE IT
 Settings and uploads inside a job belong to that job only. The ones on the first page are copied into each new job when it is created.
 
 YOUR DATA
-Jobs are stored on the phone itself, not on the internet. Nobody else can see them, and they are not backed up for you. Use "Backup and restore" on the first page to save a backup file and to move jobs to another phone.
+Jobs are stored on the phone itself, not on the internet. Nobody else can see them, and they are not backed up for you. Use "Backup And Restore" in General Project Settings: back up to a file, or (optional) to your own Google Drive, and restore after a reinstall.
 Updating the app does not delete your jobs. Uninstalling it or clearing the browser's site data does.
 
 FILES IN THIS FOLDER (upload ALL, same names)
